@@ -146,4 +146,85 @@ function fbDraw(dir){
   if(fbIdx === 0){
     bk.innerHTML = '<div class="fb-sheet-wrap '+curlCls+'" style="background:linear-gradient(145deg,#3b1f78,#5b2fa8 55%,#f05a28);color:#fff;border-radius:14px;box-shadow:0 15px 40px rgba(0,0,0,.5);padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:96%;max-width:460px">' +
       '<img src="logo.webp" onerror="this.style.display=\'none\'" style="height:68px;background:#fff;padding:8px 20px;border-radius:12px;margin-bottom:16px">' +
-      '<h2 style="font-size:26px;margin:0 0 10px">كتالوج منتجات SPON</h2>' +
+      '<h2 style="font-size:26px;margin:0 0 10px">كتالوج منتجات SPON</h2>' +      '<p style="opacity:.95;font-size:16px">تصفح المنتجات بتجربة الشرائح التفاعلية</p>' +
+      '<button onclick="fbGo(1)" style="margin-top:20px;background:#fff;color:#3b1f78;border:none;padding:13px 30px;border-radius:30px;font-weight:bold;font-size:16px;cursor:pointer">ابدأ العرض 🖼️</button>' +
+    '</div>';
+    inf.textContent = 'البداية (' + fbItems.length + ' منتج)';
+  } else {
+    var start = fbIdx - 1;
+    if(mob){
+      bk.innerHTML = fbSheetHtml(fbItems[start], null, fbIdx, true, curlCls);
+      inf.textContent = 'منتج ' + idx + ' من ' + fbItems.length;
+    } else {
+      var sheet1 = Math.ceil(fbIdx / 2);
+      bk.innerHTML = fbSheetHtml(fbItems[start], fbItems[start+1], sheet1, false, curlCls) +
+                     (fbItems[start+2] ? fbSheetHtml(fbItems[start+2], fbItems[start+3], sheet1 + 1, false, curlCls) : '');
+      var endNum = Math.min(start + step, fbItems.length);
+      inf.textContent = 'المنتجات ' + (start+1) + ' - ' + endNum + ' من ' + fbItems.length;
+    }
+  }
+  if(dir) fbPlaySound();
+  document.getElementById('fbPrev').disabled = (fbIdx <= 0);
+  document.getElementById('fbNext').disabled = (fbIdx + step - 1 >= fbItems.length && fbIdx > 0);
+}
+
+function fbGo(d){
+  if(fbBusy) return;
+  var st = window.innerWidth <= 768 ? 1 : 4;
+  if(d > 0){
+    if(fbIdx === 0) fbIdx = 1;
+    else if(fbIdx + st <= fbItems.length) fbIdx += st;
+    else return;
+    fbBusy = true;
+    fbDraw('next');
+    setTimeout(function(){ fbBusy = false; }, 350);
+  } else {
+    if(fbIdx <= 1) fbIdx = 0;
+    else fbIdx = Math.max(1, fbIdx - st);
+    fbBusy = true;
+    fbDraw('prev');
+    setTimeout(function(){ fbBusy = false; }, 350);
+  }
+}
+
+function openFlipbook(){
+  fbItems = (typeof PRODUCTS !== 'undefined') ? PRODUCTS.filter(function(p){ return !(typeof isStopped==='function'&&isStopped(p)) && (typeof hasImages==='function'?hasImages(p):(p.images&&p.images.length)); }) : [];
+  var md = document.getElementById('fbModal');
+  if(!md){
+    md = document.createElement('div');
+    md.id = 'fbModal';
+    md.style.cssText = 'display:flex;position:fixed;inset:0;z-index:999999;background:#1a0f36;flex-direction:column;align-items:center;justify-content:space-between;padding:8px;color:#fff;touch-action:none;overflow:hidden';
+    md.innerHTML = '<div style="width:100%;max-width:1200px;display:flex;justify-content:space-between;align-items:center">' +
+      '<button onclick="document.getElementById(\'fbModal\').style.display=\'none\'" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:7px 14px;border-radius:10px;cursor:pointer;font-weight:bold">✕ إغلاق</button>' +
+      '<span id="fbInfo" style="font-size:15px;font-weight:bold"></span>' +
+      '<button onclick="fbSound=!fbSound;this.textContent=fbSound?\'🔊 الصوت: يعمل\':\'🔇 الصوت: صامت\'" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:7px 14px;border-radius:10px;cursor:pointer;font-weight:bold">🔊 الصوت: يعمل</button>' +
+    '</div>' +
+    '<div id="fbStage" style="width:100%;max-width:1200px;height:83vh;display:flex;align-items:center;justify-content:center;perspective:2000px"><div id="fbBook" style="width:100%;height:100%;display:flex;justify-content:center;gap:10px"></div></div>' +
+    '<div style="display:flex;align-items:center;gap:16px">' +
+      '<button id="fbPrev" onclick="fbGo(-1)" style="background:#f05a28;color:#fff;border:none;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer">›</button>' +
+      '<span id="fbHint" style="font-size:13px">اسحب يميناً أو يساراً لطيّ وتقليب الصفحة 📖</span>' +
+      '<button id="fbNext" onclick="fbGo(1)" style="background:#f05a28;color:#fff;border:none;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer">‹</button>' +
+    '</div>';
+    document.body.appendChild(md);
+    var stg = document.getElementById('fbStage');
+    stg.addEventListener('touchstart', function(e){
+      fbTx = e.changedTouches[0].clientX;
+      fbTy = e.changedTouches[0].clientY;
+    }, {passive:true});
+    stg.addEventListener('touchmove', function(e){
+      e.preventDefault();
+    }, {passive:false});
+    stg.addEventListener('touchend', function(e){
+      var dx = e.changedTouches[0].clientX - fbTx;
+      var dy = e.changedTouches[0].clientY - fbTy;
+      if(Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)){
+        dx > 0 ? fbGo(1) : fbGo(-1);
+      }
+    }, {passive:true});
+  } else {
+    md.style.display = 'flex';
+  }
+  fbIdx = 0;
+  fbDraw('');
+}
+
