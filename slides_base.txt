@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>كتالوج SPON التفاعلي | عرض الشرائح</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: radial-gradient(circle at center, #2d1b54 0%, #120924 100%); color: #fff; height: 100dvh; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; user-select: none; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; max-width: 1200px; width: 100%; margin: 0 auto; z-index: 10; }
+  .top-btn { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); color: #fff; padding: 7px 14px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+  .top-btn.cart { background: #f05a28; border-color: #f05a28; }
+  .stage { flex: 1; width: 100%; max-width: 1200px; margin: 0 auto; padding: 4px 10px; perspective: 2400px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .book { width: 100%; height: 100%; display: flex; justify-content: center; gap: 10px; transform-style: preserve-3d; position: relative; }
+  .sheet { background: #f3f4f6; color: #1e1e2f; border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.55); padding: 8px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; width: 49.5%; max-width: 580px; height: 100%; transform-origin: right center; position: relative; }
+  .sheet.left-sheet { transform-origin: left center; }
+  .sheet.single { width: 98%; max-width: 480px; transform-origin: right center; }
+  .curl-next { animation: pageCurlNext 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .curl-prev { animation: pageCurlPrev 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes pageCurlNext {
+    0% { transform: rotateY(0deg) skewY(0deg); filter: brightness(1); }
+    40% { transform: rotateY(-38deg) skewY(4deg) scale(0.96); box-shadow: -28px 25px 50px rgba(0,0,0,0.65); filter: brightness(0.92); }
+    100% { transform: rotateY(0deg) skewY(0deg); filter: brightness(1); }
+  }
+  @keyframes pageCurlPrev {
+    0% { transform: rotateY(0deg) skewY(0deg); filter: brightness(1); }
+    40% { transform: rotateY(38deg) skewY(-4deg) scale(0.96); box-shadow: 28px 25px 50px rgba(0,0,0,0.65); filter: brightness(0.92); }
+    100% { transform: rotateY(0deg) skewY(0deg); filter: brightness(1); }
+  }
+  .cover { background: linear-gradient(145deg, #3b1f78 0%, #5b2fa8 55%, #f05a28 100%); color: #fff; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  .nav-bar { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 10px; z-index: 10; }
+  .nav-btn { background: #f05a28; color: #fff; border: none; width: 44px; height: 44px; border-radius: 50%; font-size: 22px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
+  .nav-btn:disabled { background: rgba(255,255,255,0.2); cursor: not-allowed; }
+  #cartModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
+  #cartModal.open { display: flex; }
+  .cart-box { background: #fff; color: #1e1e2f; width: 100%; max-width: 440px; border-radius: 16px; padding: 18px; max-height: 82vh; display: flex; flex-direction: column; gap: 12px; }
+  .cart-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .cart-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="top-btn" onclick="toggleSound()" id="sndBtn">🔊 الصوت: يعمل</button>
+  <span id="pageInfo" style="font-size:14px;font-weight:bold;">جاري التحميل...</span>
+  <button class="top-btn cart" onclick="openCart()">🛒 السلة (<span id="cartCount">0</span>)</button>
+</div>
+
+<div class="stage" id="stage">
+  <div class="book" id="book"></div>
+</div>
+
+<div class="nav-bar">
+  <button class="nav-btn" id="prevBtn" onclick="goPage(-1)">›</button>
+  <span style="font-size:13px;opacity:0.85;">اسحب يميناً أو يساراً لتقليب الصفحات</span>
+  <button class="nav-btn" id="nextBtn" onclick="goPage(1)">‹</button>
+</div>
+
+<div id="cartModal">
+  <div class="cart-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="color:#2b125a;">🛒 سلة المشتريات</h3>
+      <button onclick="document.getElementById('cartModal').classList.remove('open')" style="border:none;background:#eee;padding:5px 10px;border-radius:8px;cursor:pointer;font-weight:bold;">✕</button>
+    </div>
+    <div class="cart-list" id="cartList"></div>
+    <button onclick="sendWhatsApp()" style="background:#25D366;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;">📲 إرسال الطلب عبر واتساب</button>
+  </div>
+</div>
+
+<script>
+var items = [], idx = 0, soundOn = true, tx = 0, imgCache = {}, cart = JSON.parse(localStorage.getItem('spon_slides_cart') || '[]');
+
+function updateCartBadge(){
+  var total = cart.reduce(function(s, i){ return s + i.qty; }, 0);
+  document.getElementById('cartCount').textContent = total;
+  localStorage.setItem('spon_slides_cart', JSON.stringify(cart));
+}
+
+function playSound(){
+  if(!soundOn) return;
+  try {
+    var c = new (window.AudioContext || window.webkitAudioContext)();
+    var l = c.sampleRate * 0.22, b = c.createBuffer(1, l, c.sampleRate), d = b.getChannelData(0);
+    for(var i=0; i<l; i++) d[i] = (Math.random()*2-1) * Math.sin(i/l*Math.PI) * 0.38;
+    var src = c.createBufferSource(); src.buffer = b;
+    var f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1050;
+    src.connect(f); f.connect(c.destination); src.start();
+  } catch(e){}
+}
+
+function toggleSound(){
+  soundOn = !soundOn;
+  document.getElementById('sndBtn').textContent = soundOn ? '🔊 الصوت: يعمل' : '🔇 الصوت: صامت';
+}
+
+function slideImg(btn, dir, code){
+  var imgs = imgCache[code] || [];
+  if(imgs.length <= 1) return;
+  var box = btn.parentElement;
+  var cur = (parseInt(box.getAttribute('data-idx') || '0', 10) + dir + imgs.length) % imgs.length;
+  box.setAttribute('data-idx', cur);
+  box.querySelector('img').src = imgs[cur];
+  box.querySelector('.ind').textContent = (cur + 1) + ' / ' + imgs.length;
+}
+
+function itemHtml(p, singleMob){
+  if(!p) return '';
+  var code = String(p.model || p.code || p.c || '');
+  var nm = p.name_ar || p.ar || p.name_en || p.en || code;
+  var ds = p.desc_ar || p.da || p.desc_en || p.de || '';
+  var cat = p.category || (p.t && p.t[0]) || 'SPON';
+  var imgs = (p.images || []).slice().sort(function(a,b){
+    return String(a).split('/').pop().localeCompare(String(b).split('/').pop(), undefined, {numeric:true});
+  }).slice(0, 3);
+  imgCache[code] = imgs;
+
+  var media = '';
+  if(singleMob){
+    var multi = imgs.length > 1;
+    media = '<div data-idx="0" style="width:100%;height:56%;min-height:185px;background:#f8f9fa;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative">' +
+      '<span style="position:absolute;top:8px;left:8px;background:#1e1e2f;color:#fff;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:bold;z-index:2">'+code+'</span>' +
+      '<span style="position:absolute;top:8px;right:8px;background:#fff0eb;color:#f05a28;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;z-index:2">'+cat+'</span>' +
+      (imgs[0] ? '<img src="'+imgs[0]+'" style="width:100%;height:100%;object-fit:contain;padding:8px">' : '📦') +
+      (multi ? '<button data-c="'+code+'" onclick="event.stopPropagation();slideImg(this,-1,this.getAttribute(\'data-c\'))" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:rgba(30,30,47,0.75);color:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;z-index:3">›</button>' : '') +
+      (multi ? '<button data-c="'+code+'" onclick="event.stopPropagation();slideImg(this,1,this.getAttribute(\'data-c\'))" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);background:rgba(30,30,47,0.75);color:#fff;border:none;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;z-index:3">‹</button>' : '') +
+      (multi ? '<span class="ind" style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.65);color:#fff;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:bold">1 / '+imgs.length+'</span>' : '') +
+    '</div>';
+  } else {
+    var cols = imgs.length ? imgs.map(function(s){
+      return '<div style="flex:1;height:100%;background:#fff;border-radius:6px;border:1px solid #eee;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="'+s+'" style="width:100%;height:100%;object-fit:contain;padding:3px"></div>';
+    }).join('') : '📦';
+    media = '<div style="width:100%;height:52%;min-height:115px;background:#f8f9fa;border-radius:8px;display:flex;gap:5px;padding:4px;align-items:center;justify-content:center;overflow:hidden;position:relative">' +
+      '<span style="position:absolute;top:5px;left:5px;background:#1e1e2f;color:#fff;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:bold;z-index:2">'+code+'</span>' +
+      '<span style="position:absolute;top:5px;right:5px;background:#fff0eb;color:#f05a28;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold;z-index:2">'+cat+'</span>' +
+      cols +
+    '</div>';
+  }
+
