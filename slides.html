@@ -4,29 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>كتالوج SPON التفاعلي | عرض الشرائح</title>
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<style>
-  body { margin: 0; background: #1a0f36; color: #fff; font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; }
-</style>
+<style>body{margin:0;background:#1a0f36;color:#fff;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh}</style>
 </head>
 <body>
-<div id="loadingMsg" style="font-size:18px;font-weight:bold;">جاري فتح كتالوج الشرائح... 📖</div>
-
-<iframe id="dataFrame" src="index.html?noredir=1" style="display:none;"></iframe>
+<div style="font-size:18px;font-weight:bold">جاري فتح كتالوج الشرائح... 📖</div>
+<iframe id="df" src="index.html?noredir=1" style="display:none"></iframe>
 <script src="book.js"></script>
 <script>
-  document.getElementById('dataFrame').onload = function(){
-    var w = this.contentWindow;
-    window.PRODUCTS = w.PRODUCTS || [];
-    window._IMGS = w._IMGS || {};
-    window.addToCart = function(code){
-      if(w.addToCart) w.addToCart(code);
-    };
-    if(typeof openFlipbook === 'function'){
-      openFlipbook();
-    }
-  };
+document.getElementById('df').onload=function(){
+  var w=this.contentWindow;
+  window.PRODUCTS=w.PRODUCTS||[];
+  window._IMGS=w._IMGS||{};
+  window.addToCart=function(c){if(w.addToCart)w.addToCart(c);};
+  if(typeof openFlipbook==='function')openFlipbook();
+};
 </script>
 </body>
 </html>
