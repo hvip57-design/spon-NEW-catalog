@@ -46,10 +46,11 @@ function openFlipbook(){
     var stg=document.getElementById('fbStage');
     stg.addEventListener('touchstart',function(e){fbTx=e.changedTouches[0].clientX;fbTy=e.changedTouches[0].clientY;},{passive:true});
     stg.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
-    stg.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-fbTx,dy=e.changedTouches[0].clientY-fbTy;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){dx>0?fbGo(1):fbGo(-1);}},{passive:true});
+    stg.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-fbTx,dy=e.changedTouches[0].clientY-fbTy;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){dx<0?fbGo(1):fbGo(-1);}},{passive:true});
   }else{md.style.display='flex';}
   fbIdx=0;fbDraw('');
 }
+
 
 
 
