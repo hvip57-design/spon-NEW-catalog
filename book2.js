@@ -26,7 +26,7 @@ function fbOpenCart(){
     document.body.appendChild(cm);
   }else{cm.style.display='flex';}
   var lst=document.getElementById('fbCartList');
-  if(!fbCart.length){lst.innerHTML='<p style="text-align:center;color:#777;padding:24px">السلة فارغة حالياً — أضف منتجات من الشرائح أولاً</p>';return;}
+  if(!fbCart.length){lst.innerHTML='<p style="align:center;color:#777;padding:24px">السلة فارغة حالياً — أضف منتجات من الشرائح أولاً</p>';return;}
   lst.innerHTML=fbCart.map(function(it,i){return'<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee;padding-bottom:8px;font-size:14px"><div style="flex:1;padding-left:8px"><strong style="color:#f05a28">'+it.code+'</strong> - '+it.name+'</div><div style="display:flex;align-items:center;gap:6px"><button onclick="fbChgQty('+i+',-1)" style="width:28px;height:28px;border:1px solid #ddd;background:#f9fafb;border-radius:6px;font-weight:bold;cursor:pointer">-</button><span style="font-weight:bold;min-width:18px;text-align:center">'+it.qty+'</span><button onclick="fbChgQty('+i+',1)" style="width:28px;height:28px;border:1px solid #ddd;background:#f9fafb;border-radius:6px;font-weight:bold;cursor:pointer">+</button></div></div>';}).join('');
 }
 function fbChgQty(i,d){fbCart[i].qty+=d;if(fbCart[i].qty<=0)fbCart.splice(i,1);fbUpdateBadge();fbOpenCart();}
@@ -46,4 +46,36 @@ function fbItemHtml(p,singleMob){
   }else{
     var cols=imgs.length?imgs.map(function(s){return'<div style="flex:1;height:100%;background:#fff;border-radius:6px;border:1px solid #eee;display:flex;align-items:center;justify-content:center;overflow:hidden"><img src="'+s+'" style="width:100%;height:100%;object-fit:contain;padding:3px;pointer-events:none"></div>';}).join(''):'📦';
     media='<div style="width:100%;height:52%;min-height:115px;background:#f8f9fa;border-radius:8px;display:flex;gap:5px;padding:4px;align-items:center;justify-content:center;overflow:hidden;position:relative"><span style="position:absolute;top:5px;left:5px;background:#1e1e2f;color:#fff;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:bold;z-index:2">'+code+'</span><span style="position:absolute;top:5px;right:5px;background:#fff0eb;color:#f05a28;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold;z-index:2">'+cat+'</span>'+cols+'</div>';
+  }  return'<div style="border:1px solid #e5e7eb;border-radius:12px;padding:'+(singleMob?'14px':'8px')+';display:flex;flex-direction:column;justify-content:space-between;background:#fff;flex:1;min-height:0">'+media+'<div style="padding-top:8px;display:flex;flex-direction:column;justify-content:space-between;flex:1"><div><div style="font-size:'+(singleMob?'18px':'14.5px')+';font-weight:800;color:#2b125a;line-height:1.3;'+(singleMob?'':'white-space:nowrap;overflow:hidden;text-overflow:ellipsis')+'">'+nm+'</div><div style="font-size:'+(singleMob?'14px':'12.5px')+';color:#333;line-height:1.45;margin-top:5px;display:-webkit-box;-webkit-line-clamp:'+(singleMob?'4':'2')+';-webkit-box-orient:vertical;overflow:hidden">'+ds+'</div></div><button data-c="'+code+'" onclick="event.stopPropagation();fbAdd(this.getAttribute(\'data-c\'),this)" style="margin-top:8px;width:100%;background:#f05a28;color:#fff;border:none;padding:'+(singleMob?'12px':'7px')+';border-radius:9px;font-weight:bold;font-size:'+(singleMob?'16px':'13.5px')+';cursor:pointer">🛒 أضف للسلة</button></div></div>';
+}
+function fbSheetHtml(p1,p2,n,sg,cls){if(!p1)return'';return'<div class="fb-sheet-wrap '+cls+'" style="background:#f3f4f6;color:#1e1e2f;border-radius:14px;box-shadow:0 15px 40px rgba(0,0,0,.5);padding:8px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;width:'+(sg?'98%':'49.5%')+';max-width:580px;height:100%">'+fbItemHtml(p1,sg)+(!sg?(p2?fbItemHtml(p2,false):'<div style="flex:1"></div>'):'')+'<div style="text-align:center;font-size:11px;color:#666;line-height:1">- شريحة '+n+' -</div></div>';}
+function fbDraw(dir){
+  var bk=document.getElementById('fbBook'),inf=document.getElementById('fbInfo'),mob=window.innerWidth<=768,st=mob?1:4,cls=dir==='next'?'fb-curl-next':(dir==='prev'?'fb-curl-prev':'');
+  if(fbIdx===0){
+    bk.innerHTML='<div class="fb-sheet-wrap '+cls+'" style="background:linear-gradient(145deg,#3b1f78,#5b2fa8 55%,#f05a28);color:#fff;border-radius:14px;box-shadow:0 15px 40px rgba(0,0,0,.5);padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:96%;max-width:460px"><img src="logo.webp" onerror="this.style.display=\'none\'" style="height:68px;background:#fff;padding:8px 20px;border-radius:12px;margin-bottom:16px"><h2 style="font-size:26px;margin:0 0 10px">كتالوج منتجات SPON</h2><p style="opacity:.95;font-size:16px">تصفح المنتجات بتجربة الشرائح التفاعلية</p><button onclick="fbGo(1)" style="margin-top:20px;background:#fff;color:#3b1f78;border:none;padding:13px 30px;border-radius:30px;font-weight:bold;font-size:16px;cursor:pointer">ابدأ العرض 🖼️</button></div>';
+    inf.textContent='البداية ('+fbItems.length+' منتج)';
+  }else{
+    var s=fbIdx-1;
+    if(mob){bk.innerHTML=fbSheetHtml(fbItems[s],null,fbIdx,true,cls);inf.textContent='منتج '+fbIdx+' من '+fbItems.length;}
+    else{var sh1=Math.ceil(fbIdx/2);bk.innerHTML=fbSheetHtml(fbItems[s],fbItems[s+1],sh1,false,cls)+(fbItems[s+2]?fbSheetHtml(fbItems[s+2],fbItems[s+3],sh1+1,false,cls):'');inf.textContent='المنتجات '+(s+1)+' - '+Math.min(s+st,fbItems.length)+' من '+fbItems.length;}
   }
+  if(dir)fbPlaySound();
+  document.getElementById('fbPrev').disabled=(fbIdx<=0);document.getElementById('fbNext').disabled=(fbIdx+st-1>=fbItems.length&&fbIdx>0);
+}
+function fbGo(d){if(fbBusy)return;var st=window.innerWidth<=768?1:4;if(d>0){if(fbIdx===0)fbIdx=1;else if(fbIdx+st<=fbItems.length)fbIdx+=st;else return;fbBusy=true;fbDraw('next');setTimeout(function(){fbBusy=false;},350);}else{if(fbIdx<=1)fbIdx=0;else fbIdx=Math.max(1,fbIdx-st);fbBusy=true;fbDraw('prev');setTimeout(function(){fbBusy=false;},350);}}
+function openFlipbook(){
+  fbItems=(typeof PRODUCTS!=='undefined')?PRODUCTS.filter(function(p){return!(typeof isStopped==='function'&&isStopped(p))&&(typeof hasImages==='function'?hasImages(p):(p.images&&p.images.length));}):[];
+  var md=document.getElementById('fbModal');
+  if(!md){
+    md=document.createElement('div');md.id='fbModal';md.style.cssText='display:flex;position:fixed;inset:0;z-index:999999;background:#1a0f36;flex-direction:column;align-items:center;justify-content:space-between;padding:8px;color:#fff;touch-action:none;overflow:hidden';
+    md.innerHTML='<div style="width:100%;max-width:1200px;display:flex;justify-content:space-between;align-items:center;gap:6px"><button onclick="document.getElementById(\'fbModal\').style.display=\'none\'" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:7px 11px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:13px">✕ إغلاق</button><span id="fbInfo" style="font-size:13px;font-weight:bold"></span><div style="display:flex;gap:6px"><button onclick="fbOpenCart()" style="background:#f05a28;border:none;color:#fff;padding:7px 12px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:13px">🛒 السلة (<span id="fbCartCnt">0</span>)</button><button onclick="fbSound=!fbSound;this.textContent=fbSound?\'🔊\':\'🔇\'" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:7px 10px;border-radius:10px;cursor:pointer;font-weight:bold">🔊</button></div></div><div id="fbStage" style="width:100%;max-width:1200px;height:83vh;display:flex;align-items:center;justify-content:center;perspective:2000px"><div id="fbBook" style="width:100%;height:100%;display:flex;justify-content:center;gap:10px"></div></div><div style="display:flex;align-items:center;gap:16px"><button id="fbPrev" onclick="fbGo(-1)" style="background:#f05a28;color:#fff;border:none;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer">›</button><span id="fbHint" style="font-size:13px">اسحب لطيّ وتقليب الصفحة 📖</span><button id="fbNext" onclick="fbGo(1)" style="background:#f05a28;color:#fff;border:none;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer">‹</button></div>';
+    document.body.appendChild(md);
+    var stg=document.getElementById('fbStage');
+    stg.addEventListener('touchstart',function(e){fbTx=e.changedTouches[0].clientX;fbTy=e.changedTouches[0].clientY;},{passive:true});
+    stg.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
+    stg.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-fbTx,dy=e.changedTouches[0].clientY-fbTy;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){dx<0?fbGo(1):fbGo(-1);}},{passive:true});
+  }else{md.style.display='flex';}
+  fbUpdateBadge();
+  fbIdx=0;fbDraw('');
+}
+
