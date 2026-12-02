@@ -1,4 +1,4 @@
-var fbSound = true, fbIdx = 0, fbItems = [], fbTx = 0, fbTy = 0;
+var fbSound = true, fbIdx = 0, fbItems = [], fbTx = 0, fbTy = 0, fbImgCache = {};
 
 function fbPlaySound(){
   if(!fbSound) return;
@@ -12,35 +12,79 @@ function fbPlaySound(){
   } catch(e){}
 }
 
+function fbGetSortedImgs(p){
+  if(!p || !p.images || !p.images.length) return [];
+  var arr = p.images.slice().sort(function(a, b){
+    var na = String(a).split('/').pop(), nb = String(b).split('/').pop();
+    return na.localeCompare(nb, undefined, {numeric: true});
+  });
+  return arr.slice(0, 3);
+}
+
+function fbSlideImg(btn, dir, code){
+  var imgs = fbImgCache[code] || [];
+  if(imgs.length <= 1) return;
+  var box = btn.parentElement;
+  var imgEl = box.querySelector('img');
+  var indEl = box.querySelector('.fb-img-ind');
+  var cur = parseInt(box.getAttribute('data-idx') || '0', 10);
+  cur = (cur + dir + imgs.length) % imgs.length;
+  box.setAttribute('data-idx', cur);
+  if(imgEl) imgEl.src = imgs[cur];
+  if(indEl) indEl.textContent = (cur + 1) + ' / ' + imgs.length;
+}
+
 function fbItemHtml(p, singleMob){
   if(!p) return '';
-  var code = p.model || p.code || p.c || '';
+  var code = String(p.model || p.code || p.c || '');
   var nm = p.name_ar || p.ar || p.name_en || p.en || code;
   var ds = p.desc_ar || p.da || p.desc_en || p.de || '';
   var cat = p.category || (p.t && p.t[0]) || 'SPON';
-  var im = (p.images && p.images[0]) || '';
+  var imgs = fbGetSortedImgs(p);
+  fbImgCache[code] = imgs;
+
+  var mediaHtml = '';
+  if(singleMob){
+    var hasMulti = imgs.length > 1;
+    mediaHtml = '<div data-idx="0" style="width:100%;height:56%;min-height:180px;background:#f8f9fa;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative">' +
+      '<span style="position:absolute;top:8px;left:8px;background:#1e1e2f;color:#fff;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:bold;z-index:2">'+code+'</span>' +
+      '<span style="position:absolute;top:8px;right:8px;background:#fff0eb;color:#f05a28;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;z-index:2">'+cat+'</span>' +
+      (imgs[0] ? '<img src="'+imgs[0]+'" style="width:100%;height:100%;object-fit:contain;padding:8px">' : '📦') +
+      (hasMulti ? '<button data-c="'+code+'" onclick="fbSlideImg(this,-1,this.getAttribute(\'data-c\'))" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:rgba(30,30,47,0.75);color:#fff;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;z-index:3">›</button>' : '') +
+      (hasMulti ? '<button data-c="'+code+'" onclick="fbSlideImg(this,1,this.getAttribute(\'data-c\'))" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);background:rgba(30,30,47,0.75);color:#fff;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;z-index:3">‹</button>' : '') +
+      (hasMulti ? '<span class="fb-img-ind" style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.65);color:#fff;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:bold">1 / '+imgs.length+'</span>' : '') +
+    '</div>';
+  } else {
+    var cols = imgs.length ? imgs.map(function(src){
+      return '<div style="flex:1;height:100%;background:#fff;border-radius:6px;border:1px solid #eee;display:flex;align-items:center;justify-content:center;overflow:hidden">' +
+        '<img src="'+src+'" style="width:100%;height:100%;object-fit:contain;padding:3px">' +
+      '</div>';
+    }).join('') : '📦';
+    mediaHtml = '<div style="width:100%;height:52%;min-height:115px;background:#f8f9fa;border-radius:8px;display:flex;gap:5px;padding:4px;align-items:center;justify-content:center;overflow:hidden;position:relative">' +
+      '<span style="position:absolute;top:5px;left:5px;background:#1e1e2f;color:#fff;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:bold;z-index:2">'+code+'</span>' +
+      '<span style="position:absolute;top:5px;right:5px;background:#fff0eb;color:#f05a28;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold;z-index:2">'+cat+'</span>' +
+      cols +
+    '</div>';
+  }
+
   return '<div style="border:1px solid #e5e7eb;border-radius:12px;padding:'+(singleMob?'14px':'8px')+';display:flex;flex-direction:column;justify-content:space-between;background:#fff;flex:1;min-height:0">' +
-    '<div style="width:100%;height:'+(singleMob?'58%':'54%')+';min-height:115px;background:#f8f9fa;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative">' +
-      '<span style="position:absolute;top:8px;left:8px;background:#1e1e2f;color:#fff;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:bold">'+code+'</span>' +
-      '<span style="position:absolute;top:8px;right:8px;background:#fff0eb;color:#f05a28;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold">'+cat+'</span>' +
-      (im ? '<img src="'+im+'" style="width:100%;height:100%;object-fit:contain;padding:6px">' : '📦') +
-    '</div>' +
-    '<div style="padding-top:10px;display:flex;flex-direction:column;justify-content:space-between;flex:1">' +
+    mediaHtml +
+    '<div style="padding-top:8px;display:flex;flex-direction:column;justify-content:space-between;flex:1">' +
       '<div>' +
-        '<div style="font-size:'+(singleMob?'18px':'15px')+';font-weight:800;color:#2b125a;line-height:1.3;'+(singleMob?'':'white-space:nowrap;overflow:hidden;text-overflow:ellipsis')+'">'+nm+'</div>' +
-        '<div style="font-size:'+(singleMob?'14px':'13px')+';color:#333;line-height:1.5;margin-top:6px;display:-webkit-box;-webkit-line-clamp:'+(singleMob?'4':'2')+';-webkit-box-orient:vertical;overflow:hidden">'+ds+'</div>' +
+        '<div style="font-size:'+(singleMob?'18px':'14.5px')+';font-weight:800;color:#2b125a;line-height:1.3;'+(singleMob?'':'white-space:nowrap;overflow:hidden;text-overflow:ellipsis')+'">'+nm+'</div>' +
+        '<div style="font-size:'+(singleMob?'14px':'12.5px')+';color:#333;line-height:1.45;margin-top:5px;display:-webkit-box;-webkit-line-clamp:'+(singleMob?'4':'2')+';-webkit-box-orient:vertical;overflow:hidden">'+ds+'</div>' +
       '</div>' +
-      '<button onclick="fbAdd(\''+code+'\',this)" style="margin-top:10px;width:100%;background:#f05a28;color:#fff;border:none;padding:'+(singleMob?'12px':'8px')+';border-radius:10px;font-weight:bold;font-size:'+(singleMob?'16px':'14px')+';cursor:pointer">🛒 أضف للسلة</button>' +
+      '<button data-c="'+code+'" onclick="fbAdd(this.getAttribute(\'data-c\'),this)" style="margin-top:8px;width:100%;background:#f05a28;color:#fff;border:none;padding:'+(singleMob?'12px':'7px')+';border-radius:9px;font-weight:bold;font-size:'+(singleMob?'16px':'13.5px')+';cursor:pointer">🛒 أضف للسلة</button>' +
     '</div>' +
   '</div>';
 }
 
 function fbSheetHtml(pTop, pBot, sheetNum, single){
   if(!pTop) return '';
-  return '<div style="background:#f3f4f6;color:#1e1e2f;border-radius:14px;box-shadow:0 15px 40px rgba(0,0,0,.5);padding:8px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;width:'+(single?'98%':'49.5%')+';max-width:560px;height:100%">' +
+  return '<div style="background:#f3f4f6;color:#1e1e2f;border-radius:14px;box-shadow:0 15px 40px rgba(0,0,0,.5);padding:8px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;width:'+(single?'98%':'49.5%')+';max-width:580px;height:100%">' +
     fbItemHtml(pTop, single) +
     (!single ? (pBot ? fbItemHtml(pBot, false) : '<div style="flex:1"></div>') : '') +
-    '<div style="text-align:center;font-size:12px;color:#666;line-height:1">- صفحة '+sheetNum+' -</div>' +
+    '<div style="text-align:center;font-size:11px;color:#666;line-height:1">- شريحة '+sheetNum+' -</div>' +
   '</div>';
 }
 
@@ -61,15 +105,15 @@ function fbDraw(play){
   var hint = document.getElementById('fbHint');
   var mob = window.innerWidth <= 768;
   var step = mob ? 1 : 4;
-  if(hint) hint.textContent = mob ? 'ارفع الصفحة للأعلى للتقليب ⬆️' : 'اسحب الصفحة أو استخدم الأسهم';
+  if(hint) hint.textContent = mob ? 'ارفع الشريحة للأعلى للمنتج التالي ⬆️' : 'استخدم الأسهم للتقليب بين الشرائح';
   if(fbIdx === 0){
     bk.innerHTML = '<div style="background:linear-gradient(145deg,#3b1f78,#5b2fa8 55%,#f05a28);color:#fff;border-radius:14px;box-shadow:0 15px 40px rgba(0,0,0,.5);padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:96%;max-width:460px">' +
       '<img src="logo.webp" onerror="this.style.display=\'none\'" style="height:68px;background:#fff;padding:8px 20px;border-radius:12px;margin-bottom:16px">' +
       '<h2 style="font-size:26px;margin:0 0 10px">كتالوج منتجات SPON</h2>' +
-      '<p style="opacity:.95;font-size:16px">تصفح المنتجات بتجربة الكتاب التفاعلي</p>' +
-      '<button onclick="fbGo(1)" style="margin-top:20px;background:#fff;color:#3b1f78;border:none;padding:13px 30px;border-radius:30px;font-weight:bold;font-size:16px;cursor:pointer">افتح الكتالوج 📖</button>' +
+      '<p style="opacity:.95;font-size:16px">تصفح المنتجات بتجربة الشرائح التفاعلية</p>' +
+      '<button onclick="fbGo(1)" style="margin-top:20px;background:#fff;color:#3b1f78;border:none;padding:13px 30px;border-radius:30px;font-weight:bold;font-size:16px;cursor:pointer">ابدأ العرض 🖼️</button>' +
     '</div>';
-    inf.textContent = 'الغلاف (' + fbItems.length + ' منتج)';
+    inf.textContent = 'البداية (' + fbItems.length + ' منتج)';
   } else {
     var start = fbIdx - 1;
     if(mob){
@@ -109,15 +153,14 @@ function openFlipbook(){
     md = document.createElement('div');
     md.id = 'fbModal';
     md.style.cssText = 'display:flex;position:fixed;inset:0;z-index:999999;background:#1a0f36;flex-direction:column;align-items:center;justify-content:space-between;padding:8px;color:#fff;touch-action:none';
-    md.innerHTML = '<div style="width:100%;max-width:1160px;display:flex;justify-content:space-between;align-items:center">' +
+    md.innerHTML = '<div style="width:100%;max-width:1200px;display:flex;justify-content:space-between;align-items:center">' +
       '<button onclick="document.getElementById(\'fbModal\').style.display=\'none\'" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:7px 14px;border-radius:10px;cursor:pointer;font-weight:bold">✕ إغلاق</button>' +
-      '<span id="fbInfo" style="font-size:15px;font-weight:bold"></span>' +
-      '<button onclick="fbSound=!fbSound;this.textContent=fbSound?\'🔊 الصوت: يعمل\':\'🔇 الصوت: صامت\'" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:7px 14px;border-radius:10px;cursor:pointer;font-weight:bold">🔊 الصوت: يعمل</button>' +
+      '<span id="fbInfo" style="font-size:15px;font-weight:bold"></span>' +      '<button onclick="fbSound=!fbSound;this.textContent=fbSound?\'🔊 الصوت: يعمل\':\'🔇 الصوت: صامت\'" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:7px 14px;border-radius:10px;cursor:pointer;font-weight:bold">🔊 الصوت: يعمل</button>' +
     '</div>' +
-    '<div id="fbStage" style="width:100%;max-width:1160px;height:83vh;display:flex;align-items:center;justify-content:center"><div id="fbBook" style="width:100%;height:100%;display:flex;justify-content:center;gap:10px"></div></div>' +
+    '<div id="fbStage" style="width:100%;max-width:1200px;height:83vh;display:flex;align-items:center;justify-content:center"><div id="fbBook" style="width:100%;height:100%;display:flex;justify-content:center;gap:10px"></div></div>' +
     '<div style="display:flex;align-items:center;gap:16px">' +
       '<button id="fbPrev" onclick="fbGo(-1)" style="background:#f05a28;color:#fff;border:none;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer">›</button>' +
-      '<span id="fbHint" style="font-size:13px">اسحب الصفحة أو استخدم الأسهم</span>' +
+      '<span id="fbHint" style="font-size:13px">استخدم الأسهم للتقليب</span>' +
       '<button id="fbNext" onclick="fbGo(1)" style="background:#f05a28;color:#fff;border:none;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer">‹</button>' +
     '</div>';
     document.body.appendChild(md);
@@ -141,3 +184,4 @@ function openFlipbook(){
   fbIdx = 0;
   fbDraw(0);
 }
+
