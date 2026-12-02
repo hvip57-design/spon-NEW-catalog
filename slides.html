@@ -1,3 +1,32 @@
-﻿
-}, {passive:true}); var ifr=document.createElement("iframe");ifr.style.display="none";ifr.src="index.html?noredir=1";document.body.appendChild(ifr);ifr.onload=function(){var w=ifr.contentWindow;var raw=w.PRODUCTS||[];var imgsMap=w._IMGS||{};items=raw.filter(function(p){var st=String(p.status||"");if(st.indexOf("متوقف")>-1||st.indexOf("موقوف")>-1)return false;var vals=Object.values(p);for(var k=0;k<vals.length;k++){var v=String(vals[k]||"").trim(),nz=v.replace(/^0+/,""),wz="0"+nz;if(imgsMap[v]){p.images=imgsMap[v];break;}if(imgsMap[nz]){p.images=imgsMap[nz];break;}if(imgsMap[wz]){p.images=imgsMap[wz];break;}}return p.images&&p.images.length>0;});updateCartBadge();draw("");};}, {passive:true}); var ifr=document.createElement("iframe");ifr.style.display="none";ifr.src="index.html?noredir=1";document.body.appendChild(ifr);ifr.onload=function(){var w=ifr.contentWindow;var raw=w.PRODUCTS||[];var imgsMap=w._IMGS||{};items=raw.filter(function(p){var st=String(p.status||"");if(st.indexOf("متوقف")>-1||st.indexOf("موقوف")>-1)return false;var vals=Object.values(p);for(var k=0;k<vals.length;k++){var v=String(vals[k]||"").trim(),nz=v.replace(/^0+/,""),wz="0"+nz;if(imgsMap[v]){p.images=imgsMap[v];break;}if(imgsMap[nz]){p.images=imgsMap[nz];break;}if(imgsMap[wz]){p.images=imgsMap[wz];break;}}return p.images&&p.images.length>0;});updateCartBadge();draw("");};</script></body></html>
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>كتالوج SPON التفاعلي | عرض الشرائح</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  body { margin: 0; background: #1a0f36; color: #fff; font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; }
+</style>
+</head>
+<body>
+<div id="loadingMsg" style="font-size:18px;font-weight:bold;">جاري فتح كتالوج الشرائح... 📖</div>
 
+<iframe id="dataFrame" src="index.html?noredir=1" style="display:none;"></iframe>
+<script src="book.js"></script>
+<script>
+  document.getElementById('dataFrame').onload = function(){
+    var w = this.contentWindow;
+    window.PRODUCTS = w.PRODUCTS || [];
+    window._IMGS = w._IMGS || {};
+    window.addToCart = function(code){
+      if(w.addToCart) w.addToCart(code);
+    };
+    if(typeof openFlipbook === 'function'){
+      openFlipbook();
+    }
+  };
+</script>
+</body>
+</html>
