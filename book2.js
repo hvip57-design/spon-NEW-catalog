@@ -74,14 +74,7 @@ function fbOpenCart(){
 
 function fbChgQty(i,d){fbCart[i].qty+=d;if(fbCart[i].qty<=0)fbCart.splice(i,1);fbUpdateBadge();fbOpenCart();}
 
-function fbSendWA(){
-  if(!fbCart.length)return fbToast('السلة فارغة!');
-  var num=(typeof WHATSAPP_NUMBER!=='undefined'&&WHATSAPP_NUMBER)?String(WHATSAPP_NUMBER).replace(/[^0-9]/g,''):fbWa;
-  var msg='مرحباً، أرغب بطلب المنتجات التالية من كتالوج SPON:\n\n'+fbCart.map(function(it,i){return(i+1)+'. موديل ['+it.code+'] '+it.name+' (الكمية: '+it.qty+')';}).join('\n');
-  window.location.href=('https://wa.me');
-}
-
-function fbSetCat(cat){
+function fbSendWA(){if(!fbCart.length)return fbToast("السلة فارغة!");var msg="مرحباً، أرغب بطلب المنتجات التالية من كتالوج SPON:\n\n"+fbCart.map(function(it,i){return(i+1)+". موديل ["+it.code+"] "+it.name+" (الكمية: "+it.qty+")";}).join("\n");if(navigator.clipboard)navigator.clipboard.writeText(msg).catch(function(){});var a=document.createElement("a");a.href="https://api.whatsapp.com/send?phone=966920035427"+String.fromCharCode(38)+"text="+encodeURIComponent(msg);a.target="_blank";document.body.appendChild(a);a.click();a.remove();} function fbSetCat(cat){
   fbCat=cat;
   fbItems=(cat==='الكل')?fbAllItems:fbAllItems.filter(function(p){return(p.category||(p.t&&p.t[0])||'SPON')===cat;});
   fbIdx=fbItems.length?1:0;
@@ -181,4 +174,5 @@ function openFlipbook(){
   history.pushState({fb:1},'');
   fbIdx=0;fbDraw('');
 }
+
 
