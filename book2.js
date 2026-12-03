@@ -169,3 +169,15 @@ function openFlipbook(){
   var md=document.getElementById('fbModal');
   if(!md){
     md=document.createElement('div');md.id='fbModal';md.style.cssText='display:flex;position:fixed;inset:0;z-index:999999;background:#1a0f36;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 8px;color:#fff;touch-action:none;overflow:hidden';
+    md.innerHTML='<div style="width:100%;max-width:1200px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><button onclick="document.getElementById(\'fbModal\').style.display=\'none\'" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:6px 11px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:13px">✕ إغلاق</button><button id="fbInfo" onclick="fbJump()" style="background:rgba(255,255,255,.1);border:none;color:#fff;padding:5px 12px;border-radius:12px;font-size:13px;font-weight:bold;cursor:pointer"></button><div style="display:flex;gap:6px"><button onclick="fbOpenCart()" style="background:#f05a28;border:none;color:#fff;padding:6px 12px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:13px">🛒 السلة (<span id="fbCartCnt">0</span>)</button><button onclick="fbSound=!fbSound;this.textContent=fbSound?\'🔊\':\'🔇\'" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:6px 10px;border-radius:10px;cursor:pointer;font-weight:bold">🔊</button></div></div><div id="fbCatsBar" class="fb-cats" style="display:flex;gap:6px;overflow-x:auto;padding:7px 2px 3px"></div><div style="width:100%;height:3px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden"><div id="fbProg" style="width:0%;height:100%;background:#f05a28;transition:width .3s"></div></div></div><div id="fbStage" style="width:100%;max-width:1200px;height:78vh;display:flex;align-items:center;justify-content:center;perspective:2000px"><div id="fbBook" style="width:100%;height:100%;display:flex;justify-content:center;gap:10px"></div></div><div style="display:flex;align-items:center;gap:16px"><button id="fbPrev" onclick="fbGo(-1)" style="background:#f05a28;color:#fff;border:none;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer">›</button><span id="fbHint" style="font-size:12.5px">اسحب لطيّ وتقليب الصفحة 📖</span><button id="fbNext" onclick="fbGo(1)" style="background:#f05a28;color:#fff;border:none;width:42px;height:42px;border-radius:50%;font-size:20px;cursor:pointer">‹</button></div>';
+    document.body.appendChild(md);
+    var stg=document.getElementById('fbStage');
+    stg.addEventListener('touchstart',function(e){fbTx=e.changedTouches[0].clientX;fbTy=e.changedTouches[0].clientY;},{passive:true});
+    stg.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
+    stg.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-fbTx,dy=e.changedTouches[0].clientY-fbTy;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)){dx<0?fbGo(1):fbGo(-1);}},{passive:true});
+  }else{md.style.display='flex';}
+  fbRenderCats();
+  fbUpdateBadge();
+  history.pushState({fb:1},'');
+  fbIdx=0;fbDraw('');
+}
