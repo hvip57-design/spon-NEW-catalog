@@ -109,3 +109,63 @@ function fbItemHtml(p,singleMob){
   var media='';
   if(singleMob){
     var m=imgs.length>1;
+    media='<div data-idx="0" onclick="fbZoom(this.querySelector(\'img\')?this.querySelector(\'img\').src:\'\')" style="width:100%;height:55%;min-height:175px;background:#f8f9fa;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;cursor:zoom-in"><span style="position:absolute;top:8px;left:8px;background:#1e1e2f;color:#fff;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:bold;z-index:2">'+code+'</span><span style="position:absolute;top:8px;right:8px;background:#fff0eb;color:#f05a28;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;z-index:2">'+cat+'</span>'+(imgs[0]?'<img src="'+imgs[0]+'" style="width:100%;height:100%;object-fit:contain;padding:8px">':'📦')+(m?'<button data-c="'+code+'" onclick="event.stopPropagation();fbSlideImg(this,-1,this.getAttribute(\'data-c\'))" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:rgba(30,30,47,.75);color:#fff;border:none;width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer;z-index:3">›</button><button data-c="'+code+'" onclick="event.stopPropagation();fbSlideImg(this,1,this.getAttribute(\'data-c\'))" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);background:rgba(30,30,47,.75);color:#fff;border:none;width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer;z-index:3">‹</button><span class="fb-img-ind" style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:bold">1 / '+imgs.length+'</span>':'')+'</div>';
+  }else{
+    var cols=imgs.length?imgs.map(function(s){return'<div onclick="event.stopPropagation();fbZoom(\''+s+'\')" style="flex:1;height:100%;background:#fff;border-radius:6px;border:1px solid #eee;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:zoom-in"><img src="'+s+'" style="width:100%;height:100%;object-fit:contain;padding:3px"></div>';}).join(''):'📦';
+    media='<div style="width:100%;height:50%;min-height:110px;background:#f8f9fa;border-radius:8px;display:flex;gap:5px;padding:4px;align-items:center;justify-content:center;overflow:hidden;position:relative"><span style="position:absolute;top:5px;left:5px;background:#1e1e2f;color:#fff;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:bold;z-index:2">'+code+'</span><span style="position:absolute;top:5px;right:5px;background:#fff0eb;color:#f05a28;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold;z-index:2">'+cat+'</span>'+cols+'</div>';
+  }
+  return'<div style="border:1px solid #e5e7eb;border-radius:12px;padding:'+(singleMob?'12px':'8px')+';display:flex;flex-direction:column;justify-content:space-between;background:#fff;flex:1;min-height:0">'+media+'<div style="padding-top:6px;display:flex;flex-direction:column;justify-content:space-between;flex:1"><div><div style="font-size:'+(singleMob?'17px':'14px')+';font-weight:800;color:#2b125a;line-height:1.3;'+(singleMob?'':'white-space:nowrap;overflow:hidden;text-overflow:ellipsis')+'">'+nm+'</div><div style="font-size:'+(singleMob?'13.5px':'12px')+';color:#333;line-height:1.4;margin-top:4px;display:-webkit-box;-webkit-line-clamp:'+(singleMob?'3':'2')+';-webkit-box-orient:vertical;overflow:hidden">'+ds+'</div></div><div style="display:flex;gap:6px;margin-top:8px"><button data-c="'+code+'" onclick="event.stopPropagation();fbAdd(this.getAttribute(\'data-c\'),this)" style="flex:1;background:#f05a28;color:#fff;border:none;padding:'+(singleMob?'11px':'7px')+';border-radius:9px;font-weight:bold;font-size:'+(singleMob?'15px':'13px')+';cursor:pointer">🛒 أضف للسلة</button><button data-c="'+code+'" data-n="'+nm.replace(/"/g,'')+'" onclick="event.stopPropagation();fbShareProd(this.getAttribute(\'data-c\'),this.getAttribute(\'data-n\'))" style="background:#f3f4f6;color:#2b125a;border:1px solid #ddd;padding:0 12px;border-radius:9px;font-weight:bold;cursor:pointer" title="مشاركة">📤</button></div></div></div>';
+}
+
+function fbSheetHtml(p1,p2,n,sg,cls){if(!p1)return'';return'<div class="fb-sheet-wrap '+cls+'" style="background:#f3f4f6;color:#1e1e2f;border-radius:14px;box-shadow:0 15px 40px rgba(0,0,0,.5);padding:8px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;width:'+(sg?'98%':'49.5%')+';max-width:580px;height:100%">'+fbItemHtml(p1,sg)+(!sg?(p2?fbItemHtml(p2,false):'<div style="flex:1"></div>'):'')+'<div style="text-align:center;font-size:11px;color:#666;line-height:1">- شريحة '+n+' -</div></div>';}
+
+function fbDraw(dir){
+  var bk=document.getElementById('fbBook'),inf=document.getElementById('fbInfo'),prog=document.getElementById('fbProg'),mob=window.innerWidth<=768,st=mob?1:4,cls=dir==='next'?'fb-curl-next':(dir==='prev'?'fb-curl-prev':'');
+  var pct=fbItems.length?Math.round((fbIdx/fbItems.length)*100):0;
+  if(prog)prog.style.width=pct+'%';
+  if(fbIdx===0){
+    bk.innerHTML='<div class="fb-sheet-wrap '+cls+'" style="background:linear-gradient(145deg,#3b1f78,#5b2fa8 55%,#f05a28);color:#fff;border-radius:14px;box-shadow:0 15px 40px rgba(0,0,0,.5);padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:96%;max-width:460px"><img src="logo.webp" onerror="this.style.display=\'none\'" style="height:68px;background:#fff;padding:8px 20px;border-radius:12px;margin-bottom:16px"><h2 style="font-size:26px;margin:0 0 10px">كتالوج منتجات SPON</h2><p style="opacity:.95;font-size:16px">تصفح المنتجات بتجربة الشرائح التفاعلية</p><button onclick="fbGo(1)" style="margin-top:20px;background:#fff;color:#3b1f78;border:none;padding:13px 30px;border-radius:30px;font-weight:bold;font-size:16px;cursor:pointer">ابدأ العرض 🖼️</button></div>';
+    inf.textContent='البداية ('+fbItems.length+')';
+  }else{
+    var s=fbIdx-1;
+    if(mob){bk.innerHTML=fbSheetHtml(fbItems[s],null,fbIdx,true,cls);inf.textContent=fbIdx+' / '+fbItems.length+' ▾';}
+    else{var sh1=Math.ceil(fbIdx/2);bk.innerHTML=fbSheetHtml(fbItems[s],fbItems[s+1],sh1,false,cls)+(fbItems[s+2]?fbSheetHtml(fbItems[s+2],fbItems[s+3],sh1+1,false,cls):'');inf.textContent=(s+1)+'-'+Math.min(s+st,fbItems.length)+' / '+fbItems.length+' ▾';}
+  }
+  if(dir)fbPlaySound();
+  document.getElementById('fbPrev').disabled=(fbIdx<=0);document.getElementById('fbNext').disabled=(fbIdx+st-1>=fbItems.length&&fbIdx>0);
+}
+
+function fbGo(d,fromBack){
+  if(fbBusy)return;
+  var st=window.innerWidth<=768?1:4;
+  if(d>0){
+    if(fbIdx===0)fbIdx=1;
+    else if(fbIdx+st<=fbItems.length)fbIdx+=st;
+    else return;
+    if(!fromBack)history.pushState({fb:1},'');
+    fbBusy=true;fbDraw('next');setTimeout(function(){fbBusy=false;},350);
+  }else{
+    if(fbIdx<=1)fbIdx=0;
+    else fbIdx=Math.max(1,fbIdx-st);
+    fbBusy=true;fbDraw('prev');setTimeout(function(){fbBusy=false;},350);
+  }
+}
+
+window.addEventListener('popstate',function(){
+  var zb=document.getElementById('fbZoomBox');
+  if(zb&&zb.style.display==='flex'){zb.style.display='none';history.pushState({fb:1},'');return;}
+  var cm=document.getElementById('fbCartModal');
+  if(cm&&cm.style.display==='flex'){cm.style.display='none';history.pushState({fb:1},'');return;}
+  var md=document.getElementById('fbModal');
+  if(md&&md.style.display==='flex'){
+    if(fbIdx>0){fbGo(-1,true);history.pushState({fb:1},'');}
+    else if(Date.now()-fbExitWarn>2500){fbExitWarn=Date.now();fbToast('اضغط رجوع مرة أخرى للخروج');history.pushState({fb:1},'');}
+  }
+});
+
+function openFlipbook(){
+  fbAllItems=(typeof PRODUCTS!=='undefined')?PRODUCTS.filter(function(p){return!(typeof isStopped==='function'&&isStopped(p))&&(typeof hasImages==='function'?hasImages(p):(p.images&&p.images.length));}):[];
+  fbItems=fbAllItems;fbCat='الكل';
+  var md=document.getElementById('fbModal');
+  if(!md){
+    md=document.createElement('div');md.id='fbModal';md.style.cssText='display:flex;position:fixed;inset:0;z-index:999999;background:#1a0f36;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 8px;color:#fff;touch-action:none;overflow:hidden';
