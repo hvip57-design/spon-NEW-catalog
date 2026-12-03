@@ -44,7 +44,7 @@ function fbZoom(src){
 function fbShareProd(code,nm){
   var txt='شاهد هذا المنتج من كتالوج SPON:\nموديل ['+code+'] '+nm+'\n'+location.origin+location.pathname;
   if(navigator.share){navigator.share({title:nm,text:txt}).catch(function(){});}
-  else{window.open('https://wa.me');}
+  else{window.location.href=('https://wa.me');}
 }
 
 function fbUpdateBadge(){var tot=fbCart.reduce(function(s,x){return s+x.qty;},0);var el=document.getElementById('fbCartCnt');if(el)el.textContent=tot;localStorage.setItem('spon_fb_cart',JSON.stringify(fbCart));}
@@ -78,7 +78,7 @@ function fbSendWA(){
   if(!fbCart.length)return fbToast('السلة فارغة!');
   var num=(typeof WHATSAPP_NUMBER!=='undefined'&&WHATSAPP_NUMBER)?String(WHATSAPP_NUMBER).replace(/[^0-9]/g,''):fbWa;
   var msg='مرحباً، أرغب بطلب المنتجات التالية من كتالوج SPON:\n\n'+fbCart.map(function(it,i){return(i+1)+'. موديل ['+it.code+'] '+it.name+' (الكمية: '+it.qty+')';}).join('\n');
-  window.open('https://wa.me');
+  window.location.href=('https://wa.me');
 }
 
 function fbSetCat(cat){
@@ -181,3 +181,4 @@ function openFlipbook(){
   history.pushState({fb:1},'');
   fbIdx=0;fbDraw('');
 }
+
